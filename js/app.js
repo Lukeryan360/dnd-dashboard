@@ -127,6 +127,11 @@ async function init() {
             hideAddCharacterMenu(addButton, addMenu);
         });
 
+        document.getElementById("edit-current-character").addEventListener("click", () => {
+            const json = JSON.stringify(getRawCharacter(activeCharacter));
+            window.location.href = `editor.html#import=${encodeURIComponent(json)}`;
+        });
+
         document.getElementById("export-current-character").addEventListener("click", () => {
             if (!activeCharacter) {
                 showError("No character is currently selected for export.");

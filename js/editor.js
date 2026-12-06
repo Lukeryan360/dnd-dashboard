@@ -320,47 +320,6 @@ function createEntryRow({ entry, label, list, level = "", index }) {
     const row = document.createElement("div");
     row.className = "entry-row";
 
-    const nameLabel = document.createElement("label");
-    nameLabel.className = "field";
-
-    const nameText = document.createElement("span");
-    nameText.textContent = `${label} Name`;
-
-    const nameInputElement = document.createElement("input");
-    nameInputElement.type = "text";
-    nameInputElement.value = entry.name;
-    nameInputElement.autocomplete = "off";
-    nameInputElement.dataset.entryField = "name";
-    nameInputElement.dataset.list = list;
-    nameInputElement.dataset.index = String(index);
-
-    if (level) {
-        nameInputElement.dataset.level = level;
-    }
-
-    nameLabel.append(nameText, nameInputElement);
-
-    const urlLabel = document.createElement("label");
-    urlLabel.className = "field";
-
-    const urlText = document.createElement("span");
-    urlText.textContent = "Custom URL";
-
-    const urlInputElement = document.createElement("input");
-    urlInputElement.type = "url";
-    urlInputElement.value = entry.url;
-    urlInputElement.autocomplete = "off";
-    urlInputElement.placeholder = "Optional";
-    urlInputElement.dataset.entryField = "url";
-    urlInputElement.dataset.list = list;
-    urlInputElement.dataset.index = String(index);
-
-    if (level) {
-        urlInputElement.dataset.level = level;
-    }
-
-    urlLabel.append(urlText, urlInputElement);
-
     const removeButton = document.createElement("button");
     removeButton.className = "remove-button";
     removeButton.type = "button";
@@ -373,8 +332,46 @@ function createEntryRow({ entry, label, list, level = "", index }) {
         removeButton.dataset.level = level;
     }
 
-    row.append(nameLabel, urlLabel, removeButton);
+    row.append(
+        createField("name", `${label} Name`, "text"),
+        createField("url", "Custom URL", "url", "Optional")
+    );
+
+    if (list === "spells" || list === "magic_items") {
+        row.classList.add("categorized-entry-row");
+        row.appendChild(createField("category", "Category", "text", "Optional"));
+    }
+
+    row.appendChild(removeButton);
     return row;
+
+    function createField(field, title, type, placeholder = "") {
+        const fieldLabel = document.createElement("label");
+        fieldLabel.className = "field";
+
+        const fieldText = document.createElement("span");
+        fieldText.textContent = title;
+
+        const input = document.createElement("input");
+        input.type = type;
+        input.value = entry[field] ?? "";
+        input.autocomplete = "off";
+        input.placeholder = placeholder;
+        input.dataset.entryField = field;
+        input.dataset.list = list;
+        input.dataset.index = String(index);
+
+        if (level) {
+            input.dataset.level = level;
+        }
+
+        if (field === "category") {
+            input.setAttribute("list", `${list}-categories`);
+        }
+
+        fieldLabel.append(fieldText, input);
+        return fieldLabel;
+    }
 }
 
 function emptyListMessage() {
@@ -423,6 +420,9 @@ function getValidationErrors() {
 }
 
 function updatePreview() {
+    updateCategoryOptions("spells", Object.values(editableCharacter.spells).flat());
+    updateCategoryOptions("magic_items", editableCharacter.magic_items);
+
     const errors = getValidationErrors();
 
     if (errors.length > 0) {
@@ -453,6 +453,18 @@ function updatePreview() {
     document.documentElement.style.setProperty("--accent", editableCharacter.theme.accent);
     updateFavicon(editableCharacter.theme.accent);
     updateUnsavedState();
+}
+
+function updateCategoryOptions(list, entries) {
+    const datalist = document.getElementById(`${list}-categories`);
+    const categories = new Set(entries.map(entry => entry.category?.trim()).filter(Boolean));
+    const options = Array.from(categories, category => {
+        const option = document.createElement("option");
+        option.value = category;
+        return option;
+    });
+
+    datalist.replaceChildren(...options);
 }
 
 function hasUnsavedChanges() {

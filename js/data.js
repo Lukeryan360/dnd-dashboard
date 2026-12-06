@@ -13,6 +13,7 @@ const REFS_DATA_PATH = "data/refs.json";
  * @property {string} name
  * @property {string} type
  * @property {string} url
+ * @property {string} [category]
  */
 
 /**

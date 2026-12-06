@@ -1,3 +1,4 @@
+import { getSpellLevelLabel } from "./character-utils.js";
 import { updateFavicon } from "./favicon.js";
 
 // ============================================================
@@ -125,60 +126,76 @@ function renderCharacter(character) {
 
 }
 
+function renderCategorizedList(items, container, headingTag) {
+    const categories = new Map();
+    const uncategorized = [];
+
+    for (const item of items) {
+        if (!item.category) {
+            uncategorized.push(item);
+            continue;
+        }
+
+        if (!categories.has(item.category)) {
+            categories.set(item.category, []);
+        }
+        categories.get(item.category).push(item);
+    }
+
+    for (const [category, entries] of categories) {
+        const group = document.createElement("div");
+        group.className = "item-category";
+
+        const heading = document.createElement(headingTag);
+        heading.textContent = category;
+
+        group.append(heading, createItemList(entries));
+        container.appendChild(group);
+    }
+
+    if (uncategorized.length > 0) {
+        const list = createItemList(uncategorized);
+        if (categories.size > 0) {
+            list.classList.add("uncategorized");
+        }
+        container.appendChild(list);
+    }
+}
+
+function createItemList(items) {
+    const list = document.createElement("div");
+    list.className = "item-links";
+    renderList(items, list);
+    return list;
+}
+
 function renderSpells(character) {
+    const container = document.getElementById("spell-links");
+    container.replaceChildren();
 
-    const container =
-        document.getElementById("spell-links");
-
-    container.innerHTML = "";
-
-    if (!character.spells || Object.keys(character.spells).length === 0) {
+    const levels = Object.entries(character.spells ?? {}).filter(([, spells]) => spells.length > 0);
+    if (levels.length === 0) {
         container.innerHTML = "<p class='muted'>No spells prepared.</p>";
         return;
     }
 
-    for (const [level, spells] of Object.entries(character.spells)) {
-
-        // Don't show empty spell levels
-        if (spells.length === 0) {
-            continue;
-        }
-
+    for (const [level, spells] of levels) {
         const group = document.createElement("div");
-        group.classList.add("spell-group");
+        group.className = "spell-group";
 
-
-        // Spell level heading
         const heading = document.createElement("h3");
-
-        if (level === "cantrips") {
-            heading.textContent = "Cantrips";
-        } else {
-            const number = level.replace("level_", "");
-            heading.textContent = `Level ${number}`;
-        }
-
+        heading.textContent = getSpellLevelLabel(level);
         group.appendChild(heading);
 
-
-        // Spell links
-        for (const spell of spells) {
-            group.appendChild(createLink(spell));
-        }
-
+        renderCategorizedList(spells, group, "h4");
         container.appendChild(group);
     }
 }
 
 function renderMagicItems(character) {
-
-    const container =
-        document.getElementById("magic-item-links");
-
-    renderList(
-        character.magic_items,
-        container
-    );
+    const container = document.getElementById("magic-item-links");
+    container.replaceChildren();
+    renderCategorizedList(character.magic_items, container, "h3");
 }
 
 // Extra Reference Links

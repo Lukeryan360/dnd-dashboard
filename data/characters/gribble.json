@@ -15,16 +15,34 @@
   ],
   "spells": {
     "cantrips": [
-      "Eldritch Blast",
-      "Guidance",
-      "Mending",
+      {
+        "name": "Eldritch Blast",
+        "category": "All-Purpose Tool"
+      },
+      {
+        "name": "Guidance",
+        "category": "All-Purpose Tool"
+      },
+      {
+        "name": "Mending",
+        "category": "Always Prepared"
+      },
       "Prestidigitation",
       "Mage Hand"
     ],
     "level_1": [
-      "Tasha's Hideous Laughter",
-      "Heroism",
-      "Shield",
+      {
+        "name": "Tasha's Hideous Laughter",
+        "category": "Fey-Touched"
+      },
+      {
+        "name": "Heroism",
+        "category": "Always Prepared"
+      },
+      {
+        "name": "Shield",
+        "category": "Always Prepared"
+      },
       "Identify",
       "Cure Wounds",
       "Grease",
@@ -35,20 +53,22 @@
       }
     ],
     "level_2": [
-      "Misty Step",
-      "Shining Smite",
-      "Warding Bond",
+      {
+        "name": "Misty Step",
+        "category": "Fey-Touched"
+      },
+      {
+        "name": "Shining Smite",
+        "category": "Always Prepared"
+      },
+      {
+        "name": "Warding Bond",
+        "category": "Always Prepared"
+      },
       "Homunculus Servant",
       "Invisibility",
       "Enhance Ability"
-    ],
-    "level_3": [],
-    "level_4": [],
-    "level_5": [],
-    "level_6": [],
-    "level_7": [],
-    "level_8": [],
-    "level_9": []
+    ]
   },
   "magic_items": [
     "Amulet of Health",
@@ -60,15 +80,30 @@
       "name": "Armor, +1",
       "url": "https://dnd2024.wikidot.com/magic-item:armor-1-2-or-3"
     },
-    "Alchemy Jug",
+    {
+      "name": "Alchemy Jug",
+      "category": "Replication"
+    },
     {
       "name": "Scimitar of Speed",
       "url": "https://dnd5e.wikidot.com/wondrous-items:scimitar-of-speed"
     },
     "Ring of Shooting Stars",
-    "Wand of Magic Missiles",
-    "Pipes of Haunting",
-    "Spell-Refueling Ring",
-    "Dazzling Weapon"
+    {
+      "name": "Wand of Magic Missiles",
+      "category": "Magic Item Replications"
+    },
+    {
+      "name": "Pipes of Haunting",
+      "category": "Magic Item Replications"
+    },
+    {
+      "name": "Spell-Refueling Ring",
+      "category": "Magic Item Replications"
+    },
+    {
+      "name": "Dazzling Weapon",
+      "category": "Magic Item Replications"
+    }
   ]
 }

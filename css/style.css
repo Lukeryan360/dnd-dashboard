@@ -187,6 +187,12 @@ summary:focus-visible {
     gap: 8px;
 }
 
+.character-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
 .icon-button,
 .primary-button,
 .secondary-button,
@@ -334,12 +340,30 @@ summary:focus-visible {
    Dashboard Links
    ------------------------------------------------------------ */
 
-#magic-item-links,
+.item-links,
 #reference-links {
     display: flex;
     flex-wrap: wrap;
 
     gap: 8px;
+}
+
+#magic-item-links {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.item-category > h3,
+.item-category > h4 {
+    margin: 0 0 10px;
+    color: var(--text-muted);
+    font-size: 1.025rem;
+    overflow-wrap: anywhere;
+}
+
+.item-links.uncategorized {
+    margin-top: 10px;
 }
 
 .dashboard-link {
@@ -438,7 +462,7 @@ summary:focus-visible {
     gap: 6px;
 }
 
-.spell-group h3 {
+.spell-group > h3 {
     margin: 0 0 4px;
 
     color: var(--text-muted);
@@ -450,8 +474,18 @@ summary:focus-visible {
     letter-spacing: 0.08em;
 }
 
-.spell-group .dashboard-link {
-    width: 100%;
+.spell-group > .item-category + .item-category {
+    margin-top: 6px;
+}
+
+.spell-group .item-category > h4 {
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+}
+
+.spell-group .item-links {
+    flex-direction: column;
+    gap: 6px;
 }
 
 
@@ -622,6 +656,10 @@ summary:focus-visible {
 
 .scalar-entry-row {
     grid-template-columns: minmax(180px, 1fr) minmax(220px, 1.2fr);
+}
+
+.categorized-entry-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
 }
 
 .remove-button {

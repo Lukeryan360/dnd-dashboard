@@ -52,6 +52,10 @@ function isPlainObject(value) {
     return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function getEntryCategory(entry) {
+    return isPlainObject(entry) && typeof entry.category === "string" ? entry.category : "";
+}
+
 function normalizeHexColor(value) {
     if (typeof value !== "string") {
         return DEFAULT_ACCENT;
@@ -111,12 +115,18 @@ export function normalizeItem(item, type, parent = null) {
         ? item.url.trim()
         : "";
 
-    return {
+    const normalized = {
         name,
         type,
         url: customUrl || generateUrl(name, type, parent),
         customUrl
     };
+
+    if (type === "spell" || type === "magic_item") {
+        setOptionalString(normalized, "category", getEntryCategory(item));
+    }
+
+    return normalized;
 }
 
 export function normalizeList(items, type, parent = null) {
@@ -207,7 +217,7 @@ export function validateRawCharacter(raw) {
     }
 
     for (const field of LIST_FIELDS) {
-        validateLinkedList(raw[field], field, errors);
+        validateLinkedList(raw[field], field, errors, field === "magic_items");
     }
 
     if ("spells" in raw) {
@@ -215,7 +225,7 @@ export function validateRawCharacter(raw) {
             errors.push("Spells must be grouped in an object by spell level.");
         } else {
             for (const [level, spells] of Object.entries(raw.spells)) {
-                validateLinkedList(spells, `spells.${level}`, errors);
+                validateLinkedList(spells, `spells.${level}`, errors, true);
             }
         }
     }
@@ -242,7 +252,7 @@ function validateLinkedValue(value, field, errors) {
     errors.push(`${field} must be a string or an object with a name.`);
 }
 
-function validateLinkedList(value, field, errors) {
+function validateLinkedList(value, field, errors, supportsCategory) {
     if (value === undefined) {
         return;
     }
@@ -255,6 +265,10 @@ function validateLinkedList(value, field, errors) {
     value.forEach((entry, index) => {
         const entryField = `${field}[${index + 1}]`;
         validateLinkedValue(entry, entryField, errors);
+
+        if (supportsCategory && isPlainObject(entry) && "category" in entry && typeof entry.category !== "string") {
+            errors.push(`${entryField} category must be a string.`);
+        }
     });
 }
 
@@ -295,7 +309,7 @@ export function createEditableCharacter(raw = {}) {
     editable.subclass = editableEntryValue(safeRaw.subclass);
     editable.species = editableEntryValue(safeRaw.species);
     editable.feats = editableEntryList(safeRaw.feats);
-    editable.magic_items = editableEntryList(safeRaw.magic_items);
+    editable.magic_items = editableEntryList(safeRaw.magic_items, true);
 
     const rawSpells = isPlainObject(safeRaw.spells) ? safeRaw.spells : {};
 
@@ -304,22 +318,25 @@ export function createEditableCharacter(raw = {}) {
             editable.spells[level] = [];
         }
 
-        editable.spells[level] = editableEntryList(spells);
+        editable.spells[level] = editableEntryList(spells, true);
     }
 
     return editable;
 }
 
-function editableEntryList(items) {
+function editableEntryList(items, supportsCategory = false) {
     if (!Array.isArray(items)) {
         return [];
     }
 
     return items
-        .map(entry => ({
-            name: extractEntryName(entry),
-            url: isPlainObject(entry) && typeof entry.url === "string" ? entry.url : ""
-        }))
+        .map(entry => {
+            const editable = editableEntryValue(entry);
+            if (supportsCategory) {
+                editable.category = getEntryCategory(entry);
+            }
+            return editable;
+        })
         .filter(entry => entry.name.trim() || entry.url.trim());
 }
 
@@ -478,17 +495,16 @@ function serializeEntryList(entries = []) {
 
 function serializeEntry(entry) {
     const name = typeof entry?.name === "string" ? entry.name.trim() : "";
-    const url = typeof entry?.url === "string" ? entry.url.trim() : "";
 
     if (!name) {
         return null;
     }
 
-    if (url) {
-        return { name, url };
-    }
+    const serialized = { name };
+    setOptionalString(serialized, "url", entry.url);
+    setOptionalString(serialized, "category", getEntryCategory(entry));
 
-    return name;
+    return serialized.url || serialized.category ? serialized : name;
 }
 
 function serializeSpells(spells = {}) {
